@@ -139,6 +139,7 @@ void OR(Gameboy *gb, void *entryptr);
 void POP(Gameboy *gb, void *entryptr);
 void PUSH(Gameboy *gb, void *entryptr);
 void RET(Gameboy *gb, void *entryptr);
+void RET_NC(Gameboy *gb, void *entryptr);
 void RLA(Gameboy *gb, void *entryptr);
 void RL_R(Gameboy *gb, void *entryptr); // Rotate left
 

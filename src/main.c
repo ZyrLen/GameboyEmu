@@ -1,4 +1,4 @@
-#define _POSIX_C_SOURCE 199309L
+//#define _POSIX_C_SOURCE 199309L
 #include "CBopcodes.h"
 #include "gameboy.h"
 #include "opcodes.h"
@@ -18,11 +18,15 @@
 
 Gameboy gb;
 
-uint32_t palette[4] = {
-	0xFFFFFFFF,
-	0xAAAAAAFF,
-	0x555555FF,
-	0x000000FF
+Color palette[4] = {
+	{255, 255, 255, 255},		// WHITE
+  {200, 200, 200, 255},		// LIGHTGRAY
+  {80, 80, 80, 255},			// DARKGRAY
+  {0, 0, 0, 255}					// BLACK
+	// 0xFFFFFFFF,
+	// 0xAAAAAAFF,
+	// 0x555555FF,
+	// 0x000000FF
 };
 
 uint8_t DMG_BIOS[0x100] = {0x31, 0xFE, 0xFF, 0xAF, 0x21, 0xFF, 0x9F, 0x32, 0xCB,
@@ -55,11 +59,9 @@ int load_rom(const char *filename) {
 	}
 
 	memset(&gb.mem[0], 0, 0x100);
-
 	fseek(rom, 0, SEEK_END);
 	long rom_size = ftell(rom);
 	rewind(rom);
-
 	printf("rom_size = %lu\n\n", rom_size);
 
 	if (rom_size > (0x8000)) {
@@ -98,7 +100,7 @@ void gameboyInit(void) {
 	gb.biosComplete = 0;
 }
 
-u32 bg_color(u8 x, u8 y, u8 tileIndex);
+Color bg_color(u8 x, u8 y, u8 tileIndex);
 void ppu(void);
 void runBIOS(Gameboy *gb, unsigned long long *mcycles);
 void decodeAndExecute(Gameboy *gb, unsigned long long *mcycles, uint16_t *executed);
@@ -117,6 +119,7 @@ int main(int argc, char **argv) {
 		char *filename = argv[1];
 		if (filename) {
 			if (!load_rom(filename)) { return 1; }
+			// Init for gameboy-doctor
 			gb.A = 0x01;
 			gb.F = 0xB0;
 			gb.z = 1;
@@ -132,11 +135,6 @@ int main(int argc, char **argv) {
 			gb.sp = 0xFFFE;
 			gb.pc = 0x0100;
 			gb.mem[0xFF44] = 0x90;
-			// printf("\nStarting rom:\n");
-			// for (uint64_t i = 0x00; i < 2 * ROM_SIZE; i++) {
-			//	 printf("%02X ", gb.mem[i]);
-			// }
-			// printf("\n\n");
 			// exitFlag = 0;
 		}
 	} else {
@@ -193,11 +191,6 @@ int main(int argc, char **argv) {
 		//	 // Approx. the number of m-cycles (I think) before the display updates
 		//	 mcycles = 0;
 		//	 ppu();
-		//	 SDL_UpdateTexture(texture, NULL, gb.ppu.framebuf, WIDTH * sizeof(u32));
-		//	 SDL_RenderClear(renderer);
-		//	 SDL_RenderTexture(renderer, texture, NULL, NULL);
-		//	 SDL_RenderPresent(renderer);
-		//	 // SDL_Delay(16); // ~60
 		// }
 		if (gb.HALT_ON) {
 			// TODO
@@ -207,12 +200,6 @@ int main(int argc, char **argv) {
 
 	ppu();
 	CloseWindow();
-	//SDL_UpdateTexture(texture, NULL, gb.ppu.framebuf, WIDTH * sizeof(u32));
-	//SDL_RenderClear(renderer);
-	//SDL_RenderTexture(renderer, texture, NULL, NULL);
-	//SDL_RenderPresent(renderer);
-	//SDL_DestroyWindow(window);
-	//SDL_Quit();
 	// printf("IO: \n");
 	// for (int i=0; i<16; ++i) {
 	//	 u16 addr = (u16)(gb.io-gb.mem);
@@ -224,11 +211,11 @@ int main(int argc, char **argv) {
 	return 0;
 }
 
-u32 bg_color(u8 x, u8 y, u8 tileIndex) {
+Color bg_color(u8 x, u8 y, u8 tileIndex) {
 	(void)(x);
 	(void)(y);
 	(void)(tileIndex);
-	return palette[2];
+	return palette[0];
 }
 
 void ppu(void) {
@@ -243,7 +230,7 @@ void ppu(void) {
 			u8 tiley = y/8;
 			u8 tileNum = tiley*32 + tilex;
 			u8 tileIndex = tilemap[tileNum];
-			gb.ppu.framebuf[y][x] = bg_color(x, y, tileIndex); // Assumes $8000 method
+			//gb.ppu.framebuf[y][x] = bg_color(x, y, tileIndex); // Assumes $8000 method
 			// int offset = tiley*(WIDTH/8)+16*tilex;
 			// u8 index;
 			// int bit = 7-x;

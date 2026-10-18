@@ -257,6 +257,14 @@ void RET(Gameboy *gb, void *entryptr) {
 	gb->pc = ((uint16_t)msb << 8) | lsb;
 }
 
+void RET_NC(Gameboy *gb, void *entryptr) {
+	UNUSED(entryptr);
+	if (gb->c) return;
+	uint8_t lsb = gb->mem[gb->sp++];
+	uint8_t msb = gb->mem[gb->sp++];
+	gb->pc = ((uint16_t)msb << 8) | lsb;
+}
+
 void RLA(Gameboy *gb, void *entryptr) {
 	UNUSED(entryptr);
 	uint8_t *R = &gb->A;

@@ -252,6 +252,7 @@ void initOpcodeTable(Gameboy *gb) {
 	opcodeTable[0xCD] =(OE){.handler = CALL_u16, .mcycles = 6, .mnemonic = "CALL u16"};
 	opcodeTable[0xCE] =(OE){.handler = ADC_u8, .mcycles = 2, .mnemonic = "ADC A,u8"};
 
+	opcodeTable[0xD0] = (OE){.handler = RET_NC, .mcycles = 2, .mcyclesTrue = 5, .mnemonic = "RET NC"};
 	opcodeTable[0xD1] = (OE){.handler = POP, .arg = &gb->DE, .mcycles = 3, .mnemonic = "POP DE"};
 	opcodeTable[0xD5] = (OE){.handler = PUSH, 
 		.arg = &gb->DE, .mcycles = 4, .mnemonic = "PUSH DE"};
