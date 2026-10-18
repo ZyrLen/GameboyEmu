@@ -2,14 +2,7 @@
 #include "CBopcodes.h"
 #include "gameboy.h"
 #include "opcodes.h"
-#include <SDL3/SDL.h>
-#include <SDL3/SDL_main.h>
-#include <SDL3/SDL_hints.h>
-// #include <SDL3/SDL_render.h>
-// #include <SDL3/SDL_error.h>
-// #include <SDL3/SDL_init.h>
-// #include <SDL3/SDL_log.h>
-// #include <SDL3/SDL_video.h>
+#include <raylib.h>
 #include <stdint.h>
 #include <inttypes.h>
 #include <stdio.h>
@@ -111,30 +104,13 @@ void runBIOS(Gameboy *gb, unsigned long long *mcycles);
 void decodeAndExecute(Gameboy *gb, unsigned long long *mcycles, uint16_t *executed);
 
 int main(int argc, char **argv) {
-	bool done = false;
-	if (!SDL_Init(SDL_INIT_VIDEO)) {
-			SDL_Log("Couldn't initialize SDL: %s", SDL_GetError());
-			return SDL_APP_FAILURE;
-	}
-	SDL_Window *window = SDL_CreateWindow("IDK man", WIDTH, HEIGHT, SDL_WINDOW_VULKAN);
-	if (!window) {
-			SDL_Log("Couldn't create window: %s", SDL_GetError());
-			return SDL_APP_FAILURE;
-	}
-	SDL_Renderer *renderer = SDL_CreateRenderer(window, NULL);
-	if (!renderer) {
-			SDL_Log("Couldn't create renderer: %s", SDL_GetError());
-			return SDL_APP_FAILURE;
-	}
-	SDL_Texture *texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
-
+	InitWindow(WIDTH, HEIGHT, "GameboyEmu");
+	SetTargetFPS(60);
 	uint16_t executed[0x10000] = {0};
 	gameboyInit();
 	initOpcodeTable(&gb);
 	initCBOpcodeTable(&gb);
 	unsigned long long mcycles = 0;
-	SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");
-	// Allows Ctrl-C to work
 	// int fd = open("mcyclesOut", O_RDWR | O_CREAT | O_TRUNC, 0644);
 
 	if (argc == 2) {
@@ -183,10 +159,6 @@ int main(int argc, char **argv) {
 	// memcpy(gb.mem, rom, 0x100);
 	// // This maps the rom memory to addresses 0x00-0x100, i.e. unmaps bios
 	// fclose(rom);
-	// SDL_UpdateTexture(texture, NULL, gb.ppu.framebuf, WIDTH * sizeof(u32));
-	// SDL_RenderClear(renderer);
-	// SDL_RenderTexture(renderer, texture, NULL, NULL);
-	// SDL_RenderPresent(renderer);
 	FILE *f = fopen("test.log", "w");
 
 		fprintf(f, "A:%02X F:%02X B:%02X C:%02X D:%02X E:%02X H:%02X L:%02X SP:%04X"
@@ -198,23 +170,18 @@ int main(int argc, char **argv) {
 	uint8_t controlRegister = gb.mem[0xFF02];
 	printf("0xFF01: %02X\n", dataRegister);
 	printf("0xFF02: %02X\n", controlRegister);
-	while (!done) {
-		SDL_Event event;
-
-		while (SDL_PollEvent(&event)) {
-			if (event.type == SDL_EVENT_QUIT) {
-				done = true;
-			}
-		}
+	while (!WindowShouldClose()) {
+		//float dt = GetFrameTime();
 
 		decodeAndExecute(&gb, &mcycles, executed);
 
-		if (dataRegister != gb.mem[0xFF01]) {
-			dataRegister = gb.mem[0xFF01];
+		// Prints I/O ports if they change
+		if (dataRegister != gb.io[0x1]) {
+			dataRegister = gb.io[0x1];
 			printf("0xFF01: %02X\n", dataRegister);
 		}
-		if (controlRegister != gb.mem[0xFF02]) {
-			controlRegister = gb.mem[0xFF02];
+		if (controlRegister != gb.io[0x2]) {
+			controlRegister = gb.io[0x2];
 			printf("0xFF01: %02X\n", controlRegister);
 		}
 		fprintf(f, "A:%02X F:%02X B:%02X C:%02X D:%02X E:%02X H:%02X L:%02X SP:%04X"
@@ -239,12 +206,13 @@ int main(int argc, char **argv) {
 	}
 
 	ppu();
-	SDL_UpdateTexture(texture, NULL, gb.ppu.framebuf, WIDTH * sizeof(u32));
-	SDL_RenderClear(renderer);
-	SDL_RenderTexture(renderer, texture, NULL, NULL);
-	SDL_RenderPresent(renderer);
-	SDL_DestroyWindow(window);
-	SDL_Quit();
+	CloseWindow();
+	//SDL_UpdateTexture(texture, NULL, gb.ppu.framebuf, WIDTH * sizeof(u32));
+	//SDL_RenderClear(renderer);
+	//SDL_RenderTexture(renderer, texture, NULL, NULL);
+	//SDL_RenderPresent(renderer);
+	//SDL_DestroyWindow(window);
+	//SDL_Quit();
 	// printf("IO: \n");
 	// for (int i=0; i<16; ++i) {
 	//	 u16 addr = (u16)(gb.io-gb.mem);

@@ -22,8 +22,7 @@ OpcodeEntry opcodeTable[256];
 void initOpcodeTable(Gameboy *gb) {
 	opcodeTable[0x0] = (OE){.handler = NOP, .mcycles = 1, .mnemonic = "NOP"};
 	opcodeTable[0x1] = (OE){.handler = LD_RR_u16, .arg = &gb->BC, .mcycles = 3, .mnemonic = "LD BC, u16"};
-	opcodeTable[0x2] = (OE){.handler = LD_Addr_R, .address = &gb->BC, 
-				.arg = &gb->A, .mcycles = 2, .mnemonic = "LD (BC), A"};
+	opcodeTable[0x2] = (OE){.handler = LD_Addr_R, .address = &gb->BC, .arg = &gb->A, .mcycles = 2, .mnemonic = "LD (BC), A"};
 	opcodeTable[0x3] = (OE){.handler = INC_RR, .arg = &gb->BC, .mcycles = 2, .mnemonic = "INC BC"};
 	opcodeTable[0x4] = (OE){ .handler = INC_R, .arg = &gb->B, .mcycles = 1, .mnemonic = "INC B"};
 	opcodeTable[0x5] = (OE){.handler = DEC_R, .arg = &gb->B, .mcycles = 1, .mnemonic = "DEC B"};

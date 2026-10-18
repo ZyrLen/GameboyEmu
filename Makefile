@@ -1,6 +1,6 @@
 UNAME := $(shell uname)
 
-LDFLAGS=`pkg-config --libs sdl3`
+LDFLAGS=-Llib/linux -lraylib -lm -lX11 #`pkg-config --libs sdl3`
 CFLAGS=-g -Wall -Wextra -pedantic -std=c11 -Iinclude
 OBJS=src/main.o src/gameboy.o src/opcodes.o src/CBopcodes.o
 
