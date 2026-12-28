@@ -1,5 +1,0 @@
--Iinclude
--Wall
--Wextra
--pedantic
--std=c11
