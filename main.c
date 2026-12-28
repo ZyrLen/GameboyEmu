@@ -1,5 +1,6 @@
 // #define _POSIX_C_SOURCE 199309L
 #include "tinyfiledialogs.h"
+#include "tinyfiledialogs.c"
 #include <inttypes.h>
 #include <raylib.h>
 #include <stdint.h>
@@ -12,6 +13,9 @@
 #include "gameboy.h"
 #include "opcodes.h"
 
+#include "CBopcodes.c"
+#include "gameboy.c"
+#include "opcodes.c"
 
 // resolution is 160 x 144
 #define WIDTH          160
@@ -105,7 +109,8 @@ void decodeAndExecute(Gameboy *gb, unsigned long long *mcycles,
 
 int main(int argc, char **argv)
 {
-	//tinyfd_messageBox("Title", "Message", "ok", "warning", 1);
+	tinyfd_messageBox("Title", "Message", "ok", "warning", 1);
+	return 0;
   InitWindow(WIDTH, HEIGHT, "GameboyEmu");
   SetTargetFPS(60);
   uint16_t executed[0x10000] = {0};
